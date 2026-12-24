@@ -32,7 +32,7 @@ def test_add_and_query(tmp_path):
     result = run(memory.query("metric units preference"))
     assert result.results
     assert "metric" in result.results[0].content
-    assert result.results[0].metadata["tags"] == ["preference"]
+    assert result.results[0].metadata["tags"] == ["autogen-memory", "preference"]
 
 
 def test_session_isolation_and_empty_query(tmp_path):
@@ -66,14 +66,19 @@ def test_update_context(tmp_path):
     assert any("vegan" in str(m.content).lower() for m in messages)
 
 
-def test_clear_and_close_are_noops(tmp_path):
-    memory = AgentMemory(store=tmp_path / "memory.jsonl", session="keep")
+def test_clear_deletes_only_tagged_notes(tmp_path):
+    from agent_memory import Memory as CoreMemory
+
+    store = tmp_path / "memory.jsonl"
+    memory = AgentMemory(store=store, session="keep")
     run(
         memory.add(
-            MemoryContent(content="keep me", mime_type=MemoryMimeType.TEXT)
+            MemoryContent(content="plugin note", mime_type=MemoryMimeType.TEXT)
         )
     )
+    CoreMemory(store, session="keep").remember("cli note", session="keep")
     run(memory.clear())
     run(memory.close())
     assert memory.name == "agent-memory-mini"
-    assert len(run(memory.query("keep")).results) == 1
+    assert run(memory.query("plugin")).results == []
+    assert len(run(memory.query("cli")).results) == 1
