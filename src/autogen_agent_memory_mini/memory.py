@@ -17,6 +17,8 @@ from autogen_core.memory import (
 from autogen_core.model_context import ChatCompletionContext
 from autogen_core.models import SystemMessage
 
+_TAG = "autogen-memory"
+
 
 class AgentMemory(Memory):
     """Local-first long-term memory for AutoGen agents.
@@ -27,8 +29,8 @@ class AgentMemory(Memory):
     plus recency by default, with optional semantic (TF-IDF) and
     memory-graph expansion.
 
-    ``clear()`` is a documented no-op because the store is
-    append-only; use a new ``session`` for a fresh history.
+    ``clear()`` deletes only notes this plugin added (tagged
+    ``autogen-memory``) in its session; other notes stay.
     """
 
     def __init__(
@@ -62,9 +64,9 @@ class AgentMemory(Memory):
         text = content.content
         if not isinstance(text, str) or not text.strip():
             return
-        tags = None
+        tags = [_TAG]
         if content.metadata and isinstance(content.metadata.get("tags"), list):
-            tags = [str(t) for t in content.metadata["tags"]]
+            tags += [str(t) for t in content.metadata["tags"] if str(t) != _TAG]
         self._memory.remember(text, tags=tags, session=self._session)
 
     async def query(
@@ -126,8 +128,11 @@ class AgentMemory(Memory):
         return UpdateContextResult(memories=result)
 
     async def clear(self) -> None:
-        # Append-only store: use a new session for a fresh history.
-        return None
+        # Delete only this plugin's tagged notes in its session.
+        # Untagged notes (for example CLI notes, or notes added by
+        # plugin 0.1.0) stay untouched.
+        for record in self._memory.list(session=self._session, tag=_TAG):
+            self._memory.delete(record["id"])
 
     async def close(self) -> None:
         return None
