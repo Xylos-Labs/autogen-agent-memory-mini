@@ -46,7 +46,7 @@ TF-IDF semantic recall or `graph=True` to expand results through
 the memory graph. Pass `store=` to choose the JSONL file; otherwise
 the agent-memory-mini CLI resolution rules apply.
 
-`clear()` is a documented no-op because the store is append-only;
+`clear()` deletes only notes this plugin added (tagged `autogen-memory`);
 use a new `session` for a fresh history.
 
 ## License

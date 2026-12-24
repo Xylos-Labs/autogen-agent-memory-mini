@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "autogen-agent-memory-mini"
-version = "0.1.0"
+version = "0.1.1"
 description = "AutoGen memory for agent-memory-mini: local-first long-term memory, no server, no API key"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Umesh Tharuka Malaviarachchi" }]
 dependencies = [
-    "agent-memory-mini>=0.9.0",
+    "agent-memory-mini>=0.12.0",
     "autogen-core>=0.4",
 ]
 keywords = ["autogen", "memory", "agent", "local-first", "microsoft"]
